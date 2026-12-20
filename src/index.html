@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobTrace — Local Job Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot"></span>
+          <strong>JobTrace</strong>
+          <span class="badge-local">100% Local</span>
+        </div>
+        <nav class="tabs">
+          <button class="tab active" data-tab="applications">Applications</button>
+          <button class="tab" data-tab="profile">Resume &amp; Profile</button>
+          <button class="tab" data-tab="settings">Settings</button>
+        </nav>
+        <div class="sync-area">
+          <span id="sync-status" class="muted">Auto-sync: 5m</span>
+          <button id="btn-sync" class="btn-primary">Sync Now</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Applications Tab -->
+        <section id="tab-applications" class="panel active">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Total Tracked</div>
+              <div id="stat-total" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Interviews</div>
+              <div id="stat-interview" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Rejected</div>
+              <div id="stat-rejected" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg Match</div>
+              <div id="stat-match" class="stat-value">—</div>
+            </div>
+          </div>
+
+          <div id="insight-banner" class="insight-banner"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th>Stage</th>
+                  <th>Match</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="apps-tbody">
+                <tr>
+                  <td colspan="5" class="empty-cell">
+                    No job applications tracked yet. Add your Gmail &amp; App Password in Settings and click <strong>Sync Now</strong>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="detail-card" class="detail-card hidden">
+            <div class="detail-header">
+              <h3 id="detail-title">Application Details</h3>
+              <button id="btn-close-detail" class="btn-ghost">Close</button>
+            </div>
+            <p id="detail-meta" class="muted"></p>
+            <div id="detail-rejection" class="rejection-box hidden"></div>
+            <div class="skills-grid">
+              <div>
+                <strong>Matched Skills</strong>
+                <p id="detail-matched" class="muted">—</p>
+              </div>
+              <div>
+                <strong>Missing Skills</strong>
+                <p id="detail-missing" class="muted">—</p>
+              </div>
+            </div>
+            <div class="snippet-box">
+              <strong>Email Snippet</strong>
+              <p id="detail-snippet"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Tab -->
+        <section id="tab-profile" class="panel">
+          <div class="card">
+            <h2>Candidate Profile &amp; Resume</h2>
+            <p class="muted">Stored strictly on your device. Used to compute job match scores and rejection skill-gap hints.</p>
+            <label>Full Name (local only)</label>
+            <input id="prof-name" type="text" placeholder="e.g., Mohit Gupta" />
+
+            <label>Target Roles</label>
+            <input id="prof-roles" type="text" placeholder="e.g., Backend Engineer, Rust Developer" />
+
+            <label>Resume Text</label>
+            <textarea id="prof-resume" rows="8" placeholder="Paste your resume text here..."></textarea>
+
+            <label>Short Description / Strengths</label>
+            <textarea id="prof-summary" rows="3" placeholder="Years of experience, key projects, preferred stack..."></textarea>
+
+            <div class="row-actions">
+              <button id="btn-save-profile" class="btn-primary">Save Profile</button>
+              <span id="profile-saved-msg" class="muted"></span>
+            </div>
+            <div id="extracted-skills" class="skills-tags"></div>
+          </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="panel">
+          <div class="card">
+            <h2>Hardware &amp; Decision Engine</h2>
+            <div id="hw-info" class="hw-box">Detecting hardware...</div>
+          </div>
+
+          <div class="card">
+            <h2>Gmail Connection (App Password)</h2>
+            <p class="muted">
+              No account required. Your Gmail address and App Password stay strictly on your Windows machine.
+              JobTrace connects via IMAP over TLS every 5 minutes while open.
+            </p>
+            <label>Gmail Address</label>
+            <input id="set-email" type="email" placeholder="you@gmail.com" />
+
+            <label>Gmail App Password</label>
+            <input id="set-password" type="password" placeholder="16-character app password (leave blank to keep existing)" />
+            <span id="pw-status" class="muted"></span>
+          </div>
+
+          <div class="card">
+            <h2>Anonymous Crowdsourced Insights (Opt-In)</h2>
+            <label class="checkbox-row">
+              <input id="set-share" type="checkbox" />
+              <span>
+                Share <strong>strictly anonymous</strong> job outcome metrics (role category, match bucket, skill-gap count, rejection category).
+                No emails, names, passwords, or PII ever leave your device.
+              </span>
+            </label>
+            <p class="muted">
+              When enabled, you unlock crowdsourced rejection &amp; role benchmarks. When disabled, everything stays 100% offline/local.
+            </p>
+            <div class="row-actions">
+              <button id="btn-save-settings" class="btn-primary">Save Settings</button>
+              <span id="settings-saved-msg" class="muted"></span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

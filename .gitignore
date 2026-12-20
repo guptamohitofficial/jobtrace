@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Local SQLite database & secrets
+*.db
+*.db-journal
+.env
+*.secret
+
+# OS files
+.DS_Store
+Thumbs.db

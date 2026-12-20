@@ -1,0 +1,11 @@
+{
+  "name": "jobtrace",
+  "version": "0.1.0",
+  "description": "Lightweight local-first job application tracker with Gmail sync and rejection analysis",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0"
+  }
+}
