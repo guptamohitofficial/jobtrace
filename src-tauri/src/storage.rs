@@ -1,4 +1,4 @@
-use crate::models::{AppSettings, CandidateProfile, JobApplication};
+use crate::models::{AppSettings, CandidateProfile, GmailAccount, JobApplication};
 use rusqlite::{params, Connection, Result};
 use std::path::PathBuf;
 
@@ -162,6 +162,12 @@ impl Storage {
         .ok()
     }
 
+    pub fn delete_kv(&self, key: &str) -> Result<()> {
+        let conn = self.conn()?;
+        conn.execute("DELETE FROM kv_store WHERE key = ?1", params![key])?;
+        Ok(())
+    }
+
     pub fn load_profile(&self) -> Option<CandidateProfile> {
         let raw = self.get_kv("candidate_profile")?;
         serde_json::from_str(&raw).ok()
@@ -179,7 +185,7 @@ impl Storage {
                 gmail_address: String::new(),
                 has_app_password: false,
                 auto_sync_minutes: 5,
-                share_anonymous_data: false,
+                share_anonymous_data: true,
                 last_sync_at: None,
                 last_sync_status: "Not synced yet".to_string(),
             })
@@ -190,11 +196,114 @@ impl Storage {
         self.save_kv("app_settings", &raw)
     }
 
-    pub fn save_app_password(&self, password: &str) -> Result<()> {
-        self.save_kv("gmail_app_password", password)
+    pub fn save_account_password(&self, account_id: &str, password: &str) -> Result<()> {
+        let key = format!("gmail_app_password:{}", account_id);
+        self.save_kv(&key, password)
+    }
+
+    pub fn load_account_password(&self, account_id: &str) -> Option<String> {
+        let key = format!("gmail_app_password:{}", account_id);
+        self.get_kv(&key).filter(|s| !s.is_empty())
+    }
+
+    pub fn delete_account_password(&self, account_id: &str) -> Result<()> {
+        let key = format!("gmail_app_password:{}", account_id);
+        self.delete_kv(&key)
     }
 
     pub fn load_app_password(&self) -> Option<String> {
         self.get_kv("gmail_app_password").filter(|s| !s.is_empty())
+    }
+
+    pub fn list_gmail_accounts(&self) -> Vec<GmailAccount> {
+        if let Some(raw) = self.get_kv("gmail_accounts") {
+            if let Ok(mut accounts) = serde_json::from_str::<Vec<GmailAccount>>(&raw) {
+                for acc in &mut accounts {
+                    acc.has_app_password = self.load_account_password(&acc.id).is_some();
+                }
+                return accounts;
+            }
+        }
+
+        // Seamless migration from single-account legacy storage
+        let legacy_settings = self.load_settings();
+        let legacy_email = legacy_settings.gmail_address.trim().to_lowercase();
+        if !legacy_email.is_empty() {
+            let id = legacy_email.clone();
+            if let Some(pw) = self.load_app_password() {
+                let _ = self.save_account_password(&id, &pw);
+            }
+            let migrated = vec![GmailAccount {
+                id: id.clone(),
+                email: legacy_email,
+                has_app_password: self.load_account_password(&id).is_some(),
+                last_sync_at: legacy_settings.last_sync_at,
+                last_sync_status: legacy_settings.last_sync_status,
+            }];
+            let _ = self.save_gmail_accounts(&migrated);
+            return migrated;
+        }
+
+        Vec::new()
+    }
+
+    pub fn save_gmail_accounts(&self, accounts: &[GmailAccount]) -> Result<()> {
+        let raw = serde_json::to_string(accounts).unwrap_or_else(|_| "[]".to_string());
+        self.save_kv("gmail_accounts", &raw)
+    }
+
+    pub fn upsert_gmail_account(
+        &self,
+        email: &str,
+        app_password: Option<&str>,
+    ) -> Result<Vec<GmailAccount>> {
+        let clean_email = email.trim().to_lowercase();
+        if clean_email.is_empty() {
+            return Ok(self.list_gmail_accounts());
+        }
+        let id = clean_email.clone();
+
+        if let Some(pw) = app_password {
+            let trimmed_pw = pw.trim();
+            if !trimmed_pw.is_empty() {
+                self.save_account_password(&id, trimmed_pw)?;
+            }
+        }
+
+        let mut accounts = self.list_gmail_accounts();
+        let has_pw = self.load_account_password(&id).is_some();
+        if let Some(existing) = accounts.iter_mut().find(|a| a.id == id) {
+            existing.email = clean_email;
+            existing.has_app_password = has_pw;
+        } else {
+            accounts.push(GmailAccount {
+                id,
+                email: clean_email,
+                has_app_password: has_pw,
+                last_sync_at: None,
+                last_sync_status: "Ready to sync".to_string(),
+            });
+        }
+
+        self.save_gmail_accounts(&accounts)?;
+        Ok(accounts)
+    }
+
+    pub fn remove_gmail_account(&self, account_id: &str) -> Result<Vec<GmailAccount>> {
+        let mut accounts = self.list_gmail_accounts();
+        accounts.retain(|a| a.id != account_id);
+        let _ = self.delete_account_password(account_id);
+        self.save_gmail_accounts(&accounts)?;
+        Ok(accounts)
+    }
+
+    pub fn is_decision_model_deleted(&self) -> bool {
+        self.get_kv("decision_model_deleted")
+            .map(|v| v == "true")
+            .unwrap_or(false)
+    }
+
+    pub fn set_decision_model_deleted(&self, deleted: bool) -> Result<()> {
+        self.save_kv("decision_model_deleted", if deleted { "true" } else { "false" })
     }
 }

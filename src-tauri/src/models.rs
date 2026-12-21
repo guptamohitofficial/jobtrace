@@ -21,13 +21,45 @@ pub struct CandidateProfile {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AppSettings {
-    pub gmail_address: String,
+pub struct GmailAccount {
+    pub id: String,
+    pub email: String,
     pub has_app_password: bool,
-    pub auto_sync_minutes: u64,
-    pub share_anonymous_data: bool,
     pub last_sync_at: Option<String>,
     pub last_sync_status: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DecisionModelStatus {
+    pub model_name: String,
+    pub installed: bool,
+    pub active: bool,
+    pub description: String,
+    pub storage_note: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AppSettings {
+    #[serde(default)]
+    pub gmail_address: String,
+    #[serde(default)]
+    pub has_app_password: bool,
+    #[serde(default = "default_auto_sync")]
+    pub auto_sync_minutes: u64,
+    #[serde(default = "default_share_anonymous")]
+    pub share_anonymous_data: bool,
+    #[serde(default)]
+    pub last_sync_at: Option<String>,
+    #[serde(default)]
+    pub last_sync_status: String,
+}
+
+fn default_auto_sync() -> u64 {
+    5
+}
+
+fn default_share_anonymous() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

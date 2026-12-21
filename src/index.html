@@ -3,24 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>JobTrace — Local Job Tracker</title>
+    <title>JobTrace</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
         <div class="brand">
-          <span class="dot"></span>
+          <img src="logo.svg" class="brand-logo" width="26" height="26" alt="JobTrace" />
           <strong>JobTrace</strong>
-          <span class="badge-local">100% Local</span>
         </div>
         <nav class="tabs">
           <button class="tab active" data-tab="applications">Applications</button>
-          <button class="tab" data-tab="profile">Resume &amp; Profile</button>
+          <button class="tab" data-tab="profile">Resume</button>
           <button class="tab" data-tab="settings">Settings</button>
         </nav>
         <div class="sync-area">
-          <span id="sync-status" class="muted">Auto-sync: 5m</span>
+          <span id="sync-status" class="muted">Checks every 5m</span>
+          <button id="btn-tour" class="btn-ghost">Tour</button>
           <button id="btn-sync" class="btn-primary">Sync Now</button>
         </div>
       </header>
@@ -29,25 +29,25 @@
         <!-- Applications Tab -->
         <section id="tab-applications" class="panel active">
           <div class="stats-row">
-            <div class="stat-card">
-              <div class="stat-label">Total Tracked</div>
+            <div class="stat-item">
+              <div class="stat-label">Tracked</div>
               <div id="stat-total" class="stat-value">0</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-item">
               <div class="stat-label">Interviews</div>
               <div id="stat-interview" class="stat-value">0</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-item">
               <div class="stat-label">Rejected</div>
               <div id="stat-rejected" class="stat-value">0</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-item">
               <div class="stat-label">Avg Match</div>
               <div id="stat-match" class="stat-value">—</div>
             </div>
           </div>
 
-          <div id="insight-banner" class="insight-banner"></div>
+          <p id="insight-banner" class="insight-line muted"></p>
 
           <div class="table-wrap">
             <table>
@@ -63,7 +63,7 @@
               <tbody id="apps-tbody">
                 <tr>
                   <td colspan="5" class="empty-cell">
-                    No job applications tracked yet. Add your Gmail &amp; App Password in Settings and click <strong>Sync Now</strong>.
+                    No applications yet. Add a Gmail account in <strong>Settings</strong> and click <strong>Sync Now</strong>.
                   </td>
                 </tr>
               </tbody>
@@ -72,47 +72,48 @@
 
           <div id="detail-card" class="detail-card hidden">
             <div class="detail-header">
-              <h3 id="detail-title">Application Details</h3>
+              <h3 id="detail-title">Application</h3>
               <button id="btn-close-detail" class="btn-ghost">Close</button>
             </div>
             <p id="detail-meta" class="muted"></p>
-            <div id="detail-rejection" class="rejection-box hidden"></div>
+            <p id="detail-rejection" class="rejection-text hidden"></p>
             <div class="skills-grid">
               <div>
-                <strong>Matched Skills</strong>
+                <strong>Matched</strong>
                 <p id="detail-matched" class="muted">—</p>
               </div>
               <div>
-                <strong>Missing Skills</strong>
+                <strong>Missing</strong>
                 <p id="detail-missing" class="muted">—</p>
               </div>
             </div>
-            <div class="snippet-box">
-              <strong>Email Snippet</strong>
-              <p id="detail-snippet"></p>
+            <div class="snippet-wrap">
+              <strong>Email preview</strong>
+              <p id="detail-snippet" class="muted"></p>
             </div>
           </div>
         </section>
 
-        <!-- Profile Tab -->
+        <!-- Resume Tab -->
         <section id="tab-profile" class="panel">
           <div class="card">
-            <h2>Candidate Profile &amp; Resume</h2>
-            <p class="muted">Stored strictly on your device. Used to compute job match scores and rejection skill-gap hints.</p>
-            <label>Full Name (local only)</label>
-            <input id="prof-name" type="text" placeholder="e.g., Mohit Gupta" />
+            <h2>Resume &amp; Skills</h2>
+            <p class="muted">Saved on this device to score how well your background fits each role.</p>
+
+            <label>Name</label>
+            <input id="prof-name" type="text" placeholder="Your name" />
 
             <label>Target Roles</label>
-            <input id="prof-roles" type="text" placeholder="e.g., Backend Engineer, Rust Developer" />
+            <input id="prof-roles" type="text" placeholder="Software Engineer, Product Manager" />
 
-            <label>Resume Text</label>
-            <textarea id="prof-resume" rows="8" placeholder="Paste your resume text here..."></textarea>
+            <label>Resume</label>
+            <textarea id="prof-resume" rows="8" placeholder="Paste your resume text..."></textarea>
 
-            <label>Short Description / Strengths</label>
-            <textarea id="prof-summary" rows="3" placeholder="Years of experience, key projects, preferred stack..."></textarea>
+            <label>Notes</label>
+            <textarea id="prof-summary" rows="3" placeholder="Key experience or preferred stack..."></textarea>
 
             <div class="row-actions">
-              <button id="btn-save-profile" class="btn-primary">Save Profile</button>
+              <button id="btn-save-profile" class="btn-primary">Save</button>
               <span id="profile-saved-msg" class="muted"></span>
             </div>
             <div id="extracted-skills" class="skills-tags"></div>
@@ -122,43 +123,94 @@
         <!-- Settings Tab -->
         <section id="tab-settings" class="panel">
           <div class="card">
-            <h2>Hardware &amp; Decision Engine</h2>
-            <div id="hw-info" class="hw-box">Detecting hardware...</div>
+            <h2>Your Privacy</h2>
+            <ul class="plain-list">
+              <li>Everything stays on your computer. Your personal information never leaves this device.</li>
+              <li>JobTrace reads job emails directly from your connected Gmail accounts.</li>
+              <li>Checks for updates every 5 minutes while open, or when you click Sync Now.</li>
+            </ul>
           </div>
 
           <div class="card">
-            <h2>Gmail Connection (App Password)</h2>
-            <p class="muted">
-              No account required. Your Gmail address and App Password stay strictly on your Windows machine.
-              JobTrace connects via IMAP over TLS every 5 minutes while open.
-            </p>
-            <label>Gmail Address</label>
-            <input id="set-email" type="email" placeholder="you@gmail.com" />
+            <h2>Gmail Accounts</h2>
+            <p class="muted">Add as many Gmail accounts as you need. Everything stays private on your device.</p>
 
-            <label>Gmail App Password</label>
-            <input id="set-password" type="password" placeholder="16-character app password (leave blank to keep existing)" />
-            <span id="pw-status" class="muted"></span>
+            <div id="accounts-list" class="accounts-list"></div>
+
+            <div class="divider-top">
+              <label>Gmail Address</label>
+              <input id="new-email" type="email" placeholder="you@gmail.com" />
+
+              <label>App Password</label>
+              <input id="new-password" type="password" placeholder="16-letter code from Google" />
+
+              <details class="help-toggle">
+                <summary>How do I get a Google App Password? (Takes 1 minute)</summary>
+                <ol class="help-steps">
+                  <li>Turn on <strong>2-Step Verification</strong> in your Google Account (if not already on).</li>
+                  <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">myaccount.google.com/apppasswords</a> and sign in.</li>
+                  <li>Type <strong>JobTrace</strong> as the app name and click <strong>Create</strong>.</li>
+                  <li>Copy the <strong>16-letter password</strong> Google shows and paste it above.</li>
+                </ol>
+                <p class="muted">Need more help? See <a href="https://support.google.com/accounts/answer/185833" target="_blank" rel="noopener noreferrer">Google's App Password guide</a>. Your normal Google password is never needed.</p>
+              </details>
+
+              <div class="row-actions">
+                <button id="btn-add-account" class="btn-primary">Add Account</button>
+                <span id="account-msg" class="muted"></span>
+              </div>
+            </div>
           </div>
 
           <div class="card">
-            <h2>Anonymous Crowdsourced Insights (Opt-In)</h2>
+            <div class="row-between">
+              <div>
+                <h2>Decision Model <span id="model-badge" class="model-badge">Active</span></h2>
+                <p id="model-name" class="model-title">Checking...</p>
+                <p id="model-desc" class="muted"></p>
+                <p id="model-note" class="muted"></p>
+              </div>
+              <div class="model-actions">
+                <button id="btn-delete-model" class="btn-danger-ghost hidden">Delete</button>
+                <button id="btn-reinstall-model" class="btn-primary hidden">Reinstall</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Community Insights</h2>
             <label class="checkbox-row">
-              <input id="set-share" type="checkbox" />
+              <input id="set-share" type="checkbox" checked />
               <span>
-                Share <strong>strictly anonymous</strong> job outcome metrics (role category, match bucket, skill-gap count, rejection category).
-                No emails, names, passwords, or PII ever leave your device.
+                Share anonymous job trends (stage and match level only). Emails, names, companies, resumes, and passwords are never shared.
               </span>
             </label>
-            <p class="muted">
-              When enabled, you unlock crowdsourced rejection &amp; role benchmarks. When disabled, everything stays 100% offline/local.
-            </p>
-            <div class="row-actions">
-              <button id="btn-save-settings" class="btn-primary">Save Settings</button>
-              <span id="settings-saved-msg" class="muted"></span>
-            </div>
+            <span id="settings-saved-msg" class="muted"></span>
           </div>
         </section>
       </main>
+    </div>
+
+    <!-- Onboarding Tour -->
+    <div id="tour-overlay" class="tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <div class="tour-modal">
+        <div id="tour-logo-wrap" class="tour-logo-wrap">
+          <img src="logo.svg" class="tour-logo" width="52" height="52" alt="JobTrace" />
+        </div>
+
+        <div id="tour-step-badge" class="tour-step-badge">1 / 3</div>
+        <h2 id="tour-title" class="tour-title">Welcome to JobTrace</h2>
+        <p id="tour-lead" class="tour-lead"></p>
+        <ul id="tour-points" class="tour-points"></ul>
+
+        <div class="tour-footer">
+          <button id="tour-skip" class="btn-ghost">Skip</button>
+          <div class="tour-nav">
+            <button id="tour-prev" class="btn-ghost hidden">Back</button>
+            <button id="tour-next" class="btn-primary">Next</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script src="app.js"></script>

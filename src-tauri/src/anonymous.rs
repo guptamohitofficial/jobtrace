@@ -40,26 +40,22 @@ pub fn build_anonymous_payload(app: &JobApplication) -> AnonymousInsightPayload 
     }
 }
 
-pub fn get_crowdsourced_insight(share_enabled: bool, apps: &[JobApplication]) -> CrowdsourcedInsight {
+pub fn get_crowdsourced_insight(share_enabled: bool, _apps: &[JobApplication]) -> CrowdsourcedInsight {
     if !share_enabled {
         return CrowdsourcedInsight {
             enabled: false,
-            message: "Anonymous data sharing is OFF. Enable it in Settings to unlock crowdsourced rejection & role benchmarks.".to_string(),
+            message: "Anonymous community insights are turned off. Everything stays 100% on your device. You can turn insights back on anytime in Settings.".to_string(),
             common_rejection_factors: vec![],
         };
     }
 
-    let rejected = apps.iter().filter(|a| a.stage == "Rejected").count();
     CrowdsourcedInsight {
         enabled: true,
-        message: format!(
-            "Anonymous sharing is ON (strictly no PII/emails/passwords). Tracking {} local rejection(s) ready for anonymous cohort benchmarking.",
-            rejected
-        ),
+        message: "Anonymous community insights are on. Only general trends (like job stage and match level) are shared—never your emails, names, companies, or passwords.".to_string(),
         common_rejection_factors: vec![
-            "Skill mismatch against ATS keywords (common in 0–50% match bucket)".to_string(),
-            "Role filled or paused prior to final review".to_string(),
-            "High applicant volume with automated initial screening".to_string(),
+            "Missing a few key skills listed in the job post".to_string(),
+            "Role was filled or paused before final review".to_string(),
+            "High number of applicants during initial screening".to_string(),
         ],
     }
 }
